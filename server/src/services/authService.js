@@ -4,6 +4,7 @@ const Session = require("../models/Session");
 const {
   hashPassword,
   generateRefreshToken,
+  comparePassword,
   hashRefreshToken,
   generateAccessToken,
 } = require("../utils/auth");
@@ -47,10 +48,78 @@ async function registerUser(name, email, password) {
   };
 
   return {
-    user:safeUser,
+    user: safeUser,
     accessToken,
     refreshToken,
   };
 }
 
-module.exports = registerUser
+async function loginUser(email, password) {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const existingUser = await User.findOne({ email: normalizedEmail });
+
+  if (!existingUser) {
+    const error = new Error("invalid Email or Password");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const isPasswordValid = await comparePassword(password, existingUser.password);
+  if (!isPasswordValid) {
+    const error = new Error("Wrong password!");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const accessToken = generateAccessToken(existingUser);
+  const refreshToken = generateRefreshToken();
+  const tokenHash = hashRefreshToken(refreshToken);
+
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+
+  const session = await Session.create({
+    user : existingUser._id,
+    tokenHash : tokenHash,
+    expiresAt : expiresAt
+  });
+
+  const safeUser = {
+    id: existingUser._id,
+    name: existingUser.name,
+    email: existingUser.email,
+    avatar: existingUser.avatar,
+    createdAt: existingUser.createdAt,
+    updatedAt: existingUser.updatedAt,
+  };
+
+  return {
+    user: safeUser,
+    accessToken,
+    refreshToken,
+  };
+}
+
+async function refreshAccessToken(refreshToken) {
+  if(!refreshToken){
+    const error = new Error("Refresh token is required");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const tokenHash = hashRefreshToken(refreshToken);
+  const session = await Session.findOne({ tokenHash });
+
+  if(!session || session.expiresAt < new Date()){
+    const error = new Error("Invalid or expired refresh token");
+    error.statusCode = 401;
+    throw error;
+  }
+  const newAccessToken = generateAccessToken(session.user);
+
+  return {
+    accessToken: newAccessToken
+  };
+
+}
+module.exports = {registerUser,loginUser,refreshAccessToken};

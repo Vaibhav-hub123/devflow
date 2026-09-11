@@ -1,6 +1,7 @@
 const express = require("express");
 const router = require('./routes/authRoutes');
 const cookieParser = require("cookie-parser");
+const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
@@ -16,3 +17,5 @@ app.get('/api/v1/health', (req, res) => {
 });
 
 module.exports = app;
+
+app.use(errorHandler)

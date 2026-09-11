@@ -13,7 +13,7 @@ const test = async () => {
   );
 
   console.log(result);
-
+  
   process.exit(0); // cleanly close the script once done
 };
 
