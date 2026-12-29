@@ -46,6 +46,12 @@ const refresh = async(req , res , next) => {
     try{
         const { refreshToken } = req.cookies;
         const result = await refreshAccessToken(refreshToken);
+        res.cookie('refreshToken', result.refreshToken, {
+            httpOnly: true,
+            secure: false,
+            sameSite: "lax",
+            expires: result.expiresAt
+        });
         res.status(200).json({
             accessToken: result.accessToken
         });

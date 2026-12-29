@@ -100,17 +100,33 @@ async function loginUser(email, password) {
   };
 }
 
-async function refreshAccessToken(refreshToken) {
+
+async function refreshAccessToken(refreshToken){
   if(!refreshToken){
     const error = new Error("Refresh token is required");
     error.statusCode = 400;
     throw error;
   }
-
   const tokenHash = hashRefreshToken(refreshToken);
-  const session = await Session.findOne({ tokenHash });
-
-  if(!session || session.expiresAt < new Date()|| session.revokedAt){
+  const newRefreshToken = generateRefreshToken();
+  const newTokenHash = hashRefreshToken(newRefreshToken);
+  const session = await Session.findOneAndUpdate(
+    {
+      tokenHash: tokenHash,
+      revokedAt:null,
+      expiresAt: { $gt: new Date() }
+    },
+    {
+      $set:{
+        tokenHash: newTokenHash,
+        lastusedAt: new Date()  
+      }
+    },
+    {
+      new:true
+    }
+  );
+  if(!session){
     const error = new Error("Invalid or expired refresh token");
     error.statusCode = 401;
     throw error;
@@ -118,9 +134,10 @@ async function refreshAccessToken(refreshToken) {
   const newAccessToken = generateAccessToken(session.user);
 
   return {
-    accessToken: newAccessToken
+    accessToken: newAccessToken,
+    refreshToken: newRefreshToken,
+    expiresAt: session.expiresAt
   };
-
 }
 
 const getUserById = async (userId) => {
@@ -158,4 +175,6 @@ const logoutUser = async (refreshToken) => {
     }
   );
 }; 
+
+
 module.exports = {registerUser,loginUser,refreshAccessToken,getUserById,logoutUser};
