@@ -1,5 +1,4 @@
 const {registerUser,loginUser,refreshAccessToken,getUserById,logoutUser} = require('../services/authService')
-const User = require('../models/User');
 
 const register = async (req , res , next ) => {
     try{
@@ -71,9 +70,9 @@ const logout = async(req , res , next) => {
     try{
         const { refreshToken } = req.cookies;
 
-        await LogoutUser(refreshToken);
+        await logoutUser(refreshToken);
 
-        res.clearcookie('refreshToken',{
+        res.clearCookie('refreshToken',{
             httpOnly:true,
             secure:false,
             sameSite: "lax",

@@ -110,7 +110,7 @@ async function refreshAccessToken(refreshToken) {
   const tokenHash = hashRefreshToken(refreshToken);
   const session = await Session.findOne({ tokenHash });
 
-  if(!session || session.expiresAt < new Date()){
+  if(!session || session.expiresAt < new Date()|| session.revokedAt){
     const error = new Error("Invalid or expired refresh token");
     error.statusCode = 401;
     throw error;
@@ -149,11 +149,11 @@ const logoutUser = async (refreshToken) => {
   const tokenHash = hashRefreshToken(refreshToken);
   await Session.findOneAndUpdate(
     {
-      tokenHash:tokenHash,revoked: null
+      tokenHash:tokenHash,revokedAt: null
     },
     {
       $set:{
-        revoked: new Date()
+        revokedAt: new Date()
       }
     }
   );
