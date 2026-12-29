@@ -28,9 +28,9 @@ const hashRefreshToken = (refreshToken) => {
   return tokenHash;
 };
 
-const generateAccessToken = (user) => {
+const generateAccessToken = (userId) => {
   const payload = {
-    userId: user._id,
+    userId: userId.toString(),
   };
 
   const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_SECRET, {

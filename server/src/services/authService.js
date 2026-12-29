@@ -27,7 +27,7 @@ async function registerUser(name, email, password) {
     password: hashedPassword,
   });
 
-  const accessToken = generateAccessToken(user);
+  const accessToken = generateAccessToken(user._id);
   const refreshToken = generateRefreshToken();
   const tokenHash = hashRefreshToken(refreshToken);
 
@@ -72,7 +72,7 @@ async function loginUser(email, password) {
     throw error;
   }
 
-  const accessToken = generateAccessToken(existingUser);
+  const accessToken = generateAccessToken(existingUser._id);
   const refreshToken = generateRefreshToken();
   const tokenHash = hashRefreshToken(refreshToken);
 
@@ -122,4 +122,40 @@ async function refreshAccessToken(refreshToken) {
   };
 
 }
-module.exports = {registerUser,loginUser,refreshAccessToken};
+
+const getUserById = async (userId) => {
+  const user = await User.findById(userId).select('-password -__v');
+  if (!user) {
+    const error = new Error("User not found");
+    error.statusCode = 404;
+    throw error;
+  }
+  const safeUser = {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    bio: user.bio,
+    avatar: user.avatar,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
+  };
+  return safeUser;  
+};
+
+const logoutUser = async (refreshToken) => {
+  if(!refreshToken){
+    return;
+  }
+  const tokenHash = hashRefreshToken(refreshToken);
+  await Session.findOneAndUpdate(
+    {
+      tokenHash:tokenHash,revoked: null
+    },
+    {
+      $set:{
+        revoked: new Date()
+      }
+    }
+  );
+}; 
+module.exports = {registerUser,loginUser,refreshAccessToken,getUserById,logoutUser};
