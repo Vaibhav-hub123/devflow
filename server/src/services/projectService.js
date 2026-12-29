@@ -82,8 +82,42 @@ const getProjectById = async (userId, projectId) => {
     return { ...project, role, joinedAt };
 };
 
+const updateProject = async (userId, projectId, updateData) => {
+    const membership = await ProjectMember.findOne({
+        user: userId,
+        project: projectId
+    });
+
+    if (!membership) {
+        throw new AppError('Project not found', 404);
+    }
+
+    if (!['OWNER', 'ADMIN'].includes(membership.role)) {
+        throw new AppError('You do not have permission to update this project', 403);
+    }
+
+    const project = await Project.findById(projectId);
+    if (!project) {
+        throw new AppError('Project not found', 404);
+    }
+
+    const allowedFields = ['name', 'description', 'status', 'startDate', 'deadline'];
+    for (const field of allowedFields) {
+        if (updateData[field] !== undefined) {
+            project[field] = updateData[field];
+        }
+    }
+
+    if (project.startDate && project.deadline && project.deadline < project.startDate) {
+        throw new AppError('Deadline cannot be before the start date', 400);
+    }
+
+    return project.save();
+};
+
 module.exports = {
     createProject,
     getMyProjects,
-    getProjectById
+    getProjectById,
+    updateProject
 };

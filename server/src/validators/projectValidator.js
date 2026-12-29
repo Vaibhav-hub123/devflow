@@ -1,12 +1,12 @@
 const { body } = require('express-validator');
 
-const createProjectValidator = [
-    body('name')
+const projectName = () => body('name')
         .isString().withMessage('Project name is required').bail()
         .trim()
         .isLength({ min: 3, max: 100 })
-        .withMessage('Project name must be between 3 and 100 characters'),
+        .withMessage('Project name must be between 3 and 100 characters');
 
+const commonFields = [
     body('description')
         .optional()
         .isString().withMessage('Description must be a string').bail()
@@ -20,8 +20,12 @@ const createProjectValidator = [
         .isISO8601({ strict: true })
         .withMessage('Please provide a valid ISO 8601 date')
         .bail()
-        .toDate(),
+        .toDate()
+];
 
+const createProjectValidator = [
+    projectName(),
+    ...commonFields,
     body('deadline')
         .optional()
         .custom((deadline, { req }) => {
@@ -33,4 +37,14 @@ const createProjectValidator = [
         })
 ];
 
-module.exports = { createProjectValidator };
+const updateProjectValidator = [
+    projectName().optional(),
+    ...commonFields,
+    body('status')
+        .optional()
+        .isString().bail()
+        .isIn(['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED'])
+        .withMessage('Invalid project status')
+];
+
+module.exports = { createProjectValidator, updateProjectValidator };

@@ -2,8 +2,8 @@ const express = require('express');
 
 const authenticate = require('../middleware/authMiddleware');
 const validate = require('../middleware/validate');
-const { createProjectValidator } = require('../validators/projectValidator');
-const { create, getAll, getOne } = require('../controllers/projectController');
+const { createProjectValidator, updateProjectValidator } = require('../validators/projectValidator');
+const { create, getAll, getOne, update } = require('../controllers/projectController');
 
 const router = express.Router();
 
@@ -16,6 +16,14 @@ router.post(
     createProjectValidator,
     validate,
     create
+);
+
+router.patch(
+    '/:projectId',
+    authenticate,
+    updateProjectValidator,
+    validate,
+    update
 );
 
 module.exports = router;
