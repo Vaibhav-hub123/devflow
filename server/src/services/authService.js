@@ -1,3 +1,4 @@
+const AppError = require('../utils/AppError');
 const User = require("../models/User");
 const Session = require("../models/Session");
 
@@ -14,9 +15,7 @@ async function registerUser(name, email, password) {
 
   const existingUser = await User.findOne({ email: normalizedEmail });
   if (existingUser) {
-    const error = new Error("User already exist");
-    error.statusCode = 409;
-    throw error;
+    throw new AppError("Email already registered", 409);
   }
 
   const hashedPassword = await hashPassword(password);
@@ -60,16 +59,12 @@ async function loginUser(email, password) {
   const existingUser = await User.findOne({ email: normalizedEmail });
 
   if (!existingUser) {
-    const error = new Error("invalid Email or Password");
-    error.statusCode = 401;
-    throw error;
+    throw new AppError("Invalid email or password", 401);
   }
 
   const isPasswordValid = await comparePassword(password, existingUser.password);
   if (!isPasswordValid) {
-    const error = new Error("Wrong password!");
-    error.statusCode = 401;
-    throw error;
+    throw new AppError("Invalid email or password", 401);
   }
 
   const accessToken = generateAccessToken(existingUser._id);
@@ -103,9 +98,7 @@ async function loginUser(email, password) {
 
 async function refreshAccessToken(refreshToken){
   if(!refreshToken){
-    const error = new Error("Refresh token is required");
-    error.statusCode = 400;
-    throw error;
+    throw new AppError("Refresh token is required", 400);
   }
   const tokenHash = hashRefreshToken(refreshToken);
   const newRefreshToken = generateRefreshToken();
@@ -127,9 +120,7 @@ async function refreshAccessToken(refreshToken){
     }
   );
   if(!session){
-    const error = new Error("Invalid or expired refresh token");
-    error.statusCode = 401;
-    throw error;
+    throw new AppError("Invalid or expired refresh token", 401);
   }
   const newAccessToken = generateAccessToken(session.user);
 
@@ -143,9 +134,7 @@ async function refreshAccessToken(refreshToken){
 const getUserById = async (userId) => {
   const user = await User.findById(userId).select('-password -__v');
   if (!user) {
-    const error = new Error("User not found");
-    error.statusCode = 404;
-    throw error;
+    throw new AppError("User not found", 404);
   }
   const safeUser = {
     id: user._id,

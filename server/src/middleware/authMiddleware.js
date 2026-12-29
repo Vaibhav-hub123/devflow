@@ -1,11 +1,10 @@
 const jwt = require("jsonwebtoken");
+const AppError = require('../utils/AppError');
 
 function authenticate(req, res, next) {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        const error = new Error('Authorization header is missing or invalid');
-        error.statusCode = 401;
-        return next(error);
+        return next(new AppError('Authorization header is missing or invalid', 401));
     }
     const token = authHeader.substring(7);
     
@@ -15,9 +14,7 @@ function authenticate(req, res, next) {
         next();
     }
     catch(error){
-        const authError = new Error('Invalid or expired token');
-        authError.statusCode = 401;
-        return next(authError);
+        return next(new AppError('Invalid or expired token', 401));
     }
 }
 
