@@ -1,4 +1,4 @@
-const { createProject, getMyProjects, getProjectById, updateProject } = require('../services/projectService');
+const { createProject, getMyProjects, getProjectById, updateProject , deleteProject  } = require('../services/projectService');
 
 const create = async (req, res, next) => {
     try {
@@ -36,4 +36,12 @@ const update = async (req, res, next) => {
     }
 };
 
-module.exports = { create, getAll, getOne, update };
+const remove = async (req , res, next) => {
+    try{
+        const project = await deleteProject(req.user.userId , req.params.projectId);
+        res.status(200).json({success: true, project});
+    }catch(error){
+        next(error);
+    }
+}
+module.exports = { create, getAll, getOne, update ,remove};

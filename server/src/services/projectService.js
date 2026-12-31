@@ -115,9 +115,53 @@ const updateProject = async (userId, projectId, updateData) => {
     return project.save();
 };
 
+
+const deleteProject = async (userId, projectId) => {
+    const session = await mongoose.startSession();
+    try{
+        session.startTransaction();
+
+        const membership = await ProjectMember.findOne({
+            user:userId,
+            project:projectId
+        }).session(session);
+
+        if(!membership){
+            throw new AppError('Project not found' , 404);
+        }
+        if(membership.role !== 'OWNER'){
+            throw new AppError('You do not have permission to delete this project' , 403);
+        }
+
+        const project = await Project.findOneAndDelete({
+            _id:projectId
+        },{session});
+
+        if(!project){
+            throw new AppError('project does not exist' , 404);
+        }
+        await ProjectMember.deleteMany({ project: projectId }, { session });
+
+        await session.commitTransaction();
+
+        return project;
+    }
+    catch(error){
+        if(session.inTransaction()){
+            await session.abortTransaction();
+        }
+        throw error;
+    }
+    finally{
+        await session.endSession();
+    }
+};
+
+
 module.exports = {
     createProject,
     getMyProjects,
     getProjectById,
-    updateProject
+    updateProject,
+    deleteProject
 };
