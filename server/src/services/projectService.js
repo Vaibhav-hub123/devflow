@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Project = require('../models/Project');
 const ProjectMember = require('../models/ProjectManager');
+const Task = require('../models/Task');
 const AppError = require('../utils/AppError');
 
 const projectPopulation = {
@@ -141,6 +142,7 @@ const deleteProject = async (userId, projectId) => {
             throw new AppError('project does not exist' , 404);
         }
         await ProjectMember.deleteMany({ project: projectId }, { session });
+        await Task.deleteMany({ project: projectId }, { session });
 
         await session.commitTransaction();
 
