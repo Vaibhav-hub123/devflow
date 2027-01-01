@@ -19,7 +19,13 @@ const checkWriteAccess = async (userId, projectId, data) => {
 
 const createTask = async (userId, projectId, data) => {
     await checkWriteAccess(userId, projectId, data);
-    return Task.create({ ...data, project: projectId, createdBy: userId });
+    const task = await Task.create({
+        ...data,
+        project: projectId,
+        createdBy: userId
+    });
+
+    return task.populate('assignedTo', 'name email avatar');
 };
 
 const getTasks = async (userId, projectId) => {
@@ -39,7 +45,7 @@ const updateTask = async (userId, projectId, taskId, data) => {
         { returnDocument: 'after', runValidators: true }
     );
     if (!task) throw new AppError('Task not found', 404);
-    return task;
+    return task.populate('assignedTo', 'name email avatar');
 };
 
 const deleteTask = async (userId, projectId, taskId) => {

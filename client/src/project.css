@@ -1,0 +1,241 @@
+.workspace {
+  display: grid;
+  grid-template-columns: 102px minmax(0, 1fr);
+  min-height: calc(100dvh - 73px);
+}
+.workspace nav {
+  background: var(--deep);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 0;
+}
+.workspace nav a {
+  margin: 10px 0 24px;
+  color: var(--blue);
+}
+.workspace nav button {
+  border-color: transparent;
+  flex-direction: column;
+  width: 86px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.workspace nav button[aria-pressed='true'] {
+  color: #becdff;
+}
+.workspace nav svg {
+  width: 21px;
+  height: 21px;
+}
+.desk {
+  padding: 28px 4%;
+  min-width: 0;
+}
+.crumbs {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.desk > header {
+  margin: 22px 0 12px;
+}
+.desk h1 {
+  font-size: 35px;
+}
+.meta {
+  margin: 18px 0 26px;
+  color: var(--muted);
+}
+.meta button {
+  border: none;
+  background: none;
+  padding: 0;
+}
+.meta .avatar + .avatar {
+  margin-left: -17px;
+}
+progress {
+  accent-color: var(--green);
+  height: 7px;
+}
+.view {
+  animation: fade 0.22s ease-out;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(244px, 1fr));
+  overflow: auto;
+  gap: 16px;
+}
+.column {
+  border-radius: 12px;
+  background: var(--deep);
+  border: 1px solid #1c293e;
+  min-height: 330px;
+  padding: 14px;
+}
+.column.over {
+  border-color: var(--blue);
+  background: #101c34;
+}
+.column header {
+  min-height: 35px;
+  padding: 0 4px;
+}
+.column header button,
+.grip {
+  padding: 6px;
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+.column p {
+  text-align: center;
+  padding: 40px 0;
+  font-size: 14px;
+}
+.task {
+  position: relative;
+  margin-top: 14px;
+}
+.task > button:last-child {
+  display: grid;
+  width: 100%;
+  gap: 14px;
+  text-align: left;
+  justify-content: stretch;
+  background: var(--surface);
+  padding: 16px;
+}
+.task:has(.grip) > button:last-child > .row:first-child {
+  padding-left: 22px;
+}
+.task strong {
+  font-size: 15px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.task code:first-child,
+th,
+td code {
+  color: var(--muted);
+}
+.task .grip {
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  touch-action: none;
+  cursor: grab;
+}
+.HIGH {
+  color: var(--red);
+}
+.MEDIUM {
+  color: var(--gold);
+}
+.LOW {
+  color: var(--green);
+}
+.filters > * {
+  width: auto;
+  max-width: 100%;
+}
+.scroll {
+  overflow: auto;
+  margin: 18px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  text-align: left;
+  font-size: 14px;
+}
+th,
+td {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+  max-width: 310px;
+}
+td button {
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+.view > .canvas {
+  margin-top: 14px;
+  height: clamp(450px, 64vh, 960px);
+}
+.hub {
+  background: var(--surface);
+  padding: 14px;
+  border: 1px solid #47608e;
+  border-radius: 5px;
+}
+.blueTask {
+  width: 254px;
+}
+.blueTask .task {
+  margin: 0;
+}
+.blueTask .task > button {
+  border-left: 3px solid var(--tone);
+}
+.member {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.member p {
+  font-size: 14px;
+}
+.member .danger {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .workspace {
+    display: block;
+  }
+  .workspace nav {
+    flex-direction: row;
+    padding: 6px 2%;
+    gap: 2px;
+    justify-content: space-evenly;
+  }
+  .workspace nav a {
+    display: none;
+  }
+  .workspace nav button {
+    gap: 5px;
+    width: 24%;
+    padding: 8px 0;
+  }
+  .desk h1 {
+    font-size: 29px;
+  }
+  .desk {
+    padding: 18px 4%;
+  }
+  .board {
+    grid-template-columns: 1fr;
+  }
+  .column {
+    min-height: 140px;
+  }
+  .member .group {
+    max-width: 100%;
+  }
+}
+.titleField {
+  min-height: 70px;
+}
